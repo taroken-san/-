@@ -548,6 +548,54 @@
     border-radius: 0 12px 12px 0;
     line-height: 1.6;
   }
+  .song-toc {
+    margin: 0 0 0.75rem;
+    max-width: 36rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+  }
+  .song-toc[hidden] { display: none; }
+  .song-toc summary {
+    box-sizing: border-box;
+    padding: 0.64rem 0.8rem;
+    min-height: 44px;
+    color: var(--ink);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .song-toc[open] .toc-open-label,
+  .song-toc:not([open]) .toc-close-label { display: none; }
+  .song-toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: 0.32rem;
+    margin: 0;
+    padding: 0 0.6rem 0.6rem;
+  }
+  .song-toc a, .song-toc-back {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.4rem 0.55rem;
+    color: var(--ink);
+    font-size: 0.88rem;
+    text-underline-offset: 0.18em;
+  }
+  .song-toc a {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+  }
+  .song-toc-back { flex: 0 0 auto; margin-inline-start: auto; }
+  .era-header:has(> .song-toc-back) { flex-wrap: wrap; column-gap: 0.55rem; row-gap: 0; }
+  .song-toc, .song-toc-target { scroll-margin-top: 0.65rem; }
+  .song-toc :focus-visible, .song-toc-back:focus-visible, .song-toc-target:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 </style>
 </head>
 <body>
@@ -607,6 +655,11 @@
     <input id="songSearch" type="text" placeholder="🔍 曲名・作者で検索" oninput="searchSongs(this.value)"
       style="width:100%;max-width:360px;padding:8px 12px;font-size:0.95rem;border:1px solid rgba(0,0,0,.2);border-radius:8px;box-sizing:border-box;">
   </div>
+
+  <details id="song-toc" class="song-toc" hidden>
+    <summary id="song-toc-toggle"><span class="toc-open-label">目次を開く</span><span class="toc-close-label">目次を閉じる</span></summary>
+    <nav aria-label="曲リストの目次"><ul id="song-toc-list"></ul></nav>
+  </details>
 
   <div id="dynamic-filter-bar" class="filter-bar" style="display:none;"></div>
   <div id="dynamic-view" style="display:none;"></div>
@@ -1127,6 +1180,55 @@ function buildDynamicView(groupKey) {
   if (currentSearchQuery) searchSongs(currentSearchQuery);
 }
 
+// 目次は現在見えている区切りだけを案内し、検索や絞り込みを書き換えない。
+function refreshSongToc() {
+  const toc = document.getElementById('song-toc');
+  const list = document.getElementById('song-toc-list');
+  const toggle = document.getElementById('song-toc-toggle');
+  const view = ['era-view', 'candidate-view', 'dynamic-view']
+    .map(id => document.getElementById(id)).find(el => el.style.display !== 'none');
+  list.replaceChildren();
+  if (view) {
+    view.querySelectorAll(':scope > .era-section, :scope > .dynamic-section').forEach((section, i) => {
+      if (section.style.display === 'none') return;
+      if (!Array.from(section.querySelectorAll('.song-item')).some(item => item.style.display !== 'none')) return;
+      const header = section.querySelector('.era-header');
+      const label = header?.querySelector('.era-label')?.textContent.trim();
+      if (!label) return;
+
+      section.id = 'song-toc-' + view.id + '-' + (i + 1);
+      section.setAttribute('tabindex', '-1');
+      section.classList.add('song-toc-target');
+      const entry = document.createElement('li');
+      const jump = document.createElement('a');
+      jump.href = '#' + section.id;
+      jump.textContent = label;
+      jump.addEventListener('click', event => {
+        event.preventDefault();
+        section.focus({preventScroll: true});
+        section.scrollIntoView({block: 'start'});
+      });
+      entry.appendChild(jump);
+      list.appendChild(entry);
+
+      if (!header.querySelector('.song-toc-back')) {
+        const back = document.createElement('a');
+        back.className = 'song-toc-back';
+        back.href = '#song-toc';
+        back.textContent = '↑ 目次へ戻る';
+        back.addEventListener('click', event => {
+          event.preventDefault();
+          toc.open = true;
+          toggle.focus({preventScroll: true});
+          toc.scrollIntoView({block: 'start'});
+        });
+        header.appendChild(back);
+      }
+    });
+  }
+  toc.hidden = !list.childElementCount;
+}
+
 function filterDynamic(key, btn) {
   document.querySelectorAll('#dynamic-filter-bar .filter-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
@@ -1135,6 +1237,7 @@ function filterDynamic(key, btn) {
   });
   document.getElementById('visibleCount').textContent =
     document.querySelectorAll('#dynamic-view .dynamic-section:not([style*="none"]) .song-item').length;
+  refreshSongToc();
 }
 
 function setMode(mode, btn) {
@@ -1169,6 +1272,7 @@ function setMode(mode, btn) {
     dynFilterBar.style.display = '';
     buildDynamicView(mode === 'book' ? 'book' : 'season');
   }
+  refreshSongToc();
 }
 
 // ---- フィルター ----
@@ -1193,6 +1297,7 @@ function filterEra(era) {
   document.querySelectorAll('.divider').forEach(d => {
     d.style.display = era === 'all' ? '' : 'none';
   });
+  refreshSongToc();
 }
 
 let currentSearchQuery = '';
@@ -1224,6 +1329,7 @@ function searchSongs(q) {
     dividers.forEach(d => d.style.display = '');
     document.getElementById('visibleCount').textContent =
       active.querySelectorAll('.song-item').length;
+    refreshSongToc();
     return;
   }
   let total = 0;
@@ -1240,6 +1346,7 @@ function searchSongs(q) {
   });
   dividers.forEach(d => d.style.display = 'none');
   document.getElementById('visibleCount').textContent = total;
+  refreshSongToc();
 }
 
 // ---- PDF印刷（ホーム画面アプリ化でSafariの共有/印刷メニューが使えないため、
