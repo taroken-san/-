@@ -596,6 +596,40 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+  /* スマホ表示：文字とボタンを大きくして押しやすくする（色・書体は変えない） */
+  @media (max-width: 600px) {
+    .help-btn, .mode-btn, .filter-btn { font-size: 0.9rem; min-height: 44px; }
+    .help-btn { padding: 0.3rem 0.8rem; }
+    .mode-btn { padding: 0.3rem 0.9rem; }
+    .filter-btn { padding: 0.35rem 0.85rem; }
+    .help-panel { font-size: 0.9rem; }
+    .song-title { font-size: 1rem; }
+    .song-sub { font-size: 0.8rem; }
+    .song-meta { font-size: 0.85rem; gap: 0.5rem; margin-top: 0.35rem; }
+    .print-btn, .ref-btn, .orig-btn, .tip-btn, .info-btn, .song-meta .qa-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 44px; min-height: 44px;
+      padding: 0.2rem 0.6rem; font-size: 1.05rem; line-height: 1;
+    }
+    .memo-link {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 44px; min-height: 44px; font-size: 1.05rem !important;
+    }
+    .qa-head .qa-btn, .qa-head .qa-link, .qa-link {
+      display: inline-flex; align-items: center; min-height: 40px;
+      padding: 0.2rem 0.7rem; font-size: 0.85rem; white-space: nowrap;
+    }
+    .qa-title { font-size: 1rem; }
+    .qa-count, .era-count { font-size: 0.85rem; }
+    .qa-question, .qa-answer, .tip-body, .info-body, .qa-body { font-size: 0.95rem; }
+    .qa-meta, .qa-answer-meta, .tip-author, .info-composer { font-size: 0.8rem; }
+    #update-history a, #request-section a {
+      display: inline-flex !important; align-items: center; min-height: 40px;
+      padding: 0.2rem 0.7rem !important; font-size: 0.85rem !important; white-space: nowrap;
+    }
+    #history-list > div, #request-list > div { font-size: 0.9rem !important; }
+    #history-more, #request-more { font-size: 0.9rem !important; min-height: 44px; }
+  }
 </style>
 </head>
 <body>
@@ -653,7 +687,7 @@
 
   <div style="margin:0.6rem 0;">
     <input id="songSearch" type="text" placeholder="🔍 曲名・作者で検索" oninput="searchSongs(this.value)"
-      style="width:100%;max-width:360px;padding:8px 12px;font-size:0.95rem;border:1px solid rgba(0,0,0,.2);border-radius:8px;box-sizing:border-box;">
+      style="width:100%;max-width:360px;padding:8px 12px;font-size:16px;border:1px solid rgba(0,0,0,.2);border-radius:8px;box-sizing:border-box;">
   </div>
 
   <details id="song-toc" class="song-toc" hidden>
@@ -668,12 +702,11 @@
   <div class="filter-bar">
     <span style="font-size:0.78rem;color:var(--muted);align-self:center;">表示：</span>
     <button class="filter-btn active" onclick="filterEra('all')">すべて</button>
-    <button class="filter-btn" onclick="filterEra('pre-1920')">〜大正</button>
     <button class="filter-btn" onclick="filterEra('1930s')">昭和10〜20年代</button>
     <button class="filter-btn" onclick="filterEra('1940s')">昭和30年代</button>
-    <button class="filter-btn" onclick="filterEra('1950s')">昭和40年代</button>
-    <button class="filter-btn" onclick="filterEra('1960s')">昭和50〜60年代</button>
-    <button class="filter-btn" onclick="filterEra('1970s')">平成〜</button>
+    <button class="filter-btn" onclick="filterEra('1950s')">昭和40〜50年代</button>
+    <button class="filter-btn" onclick="filterEra('1960s')">昭和55年〜平成初期</button>
+    <button class="filter-btn" onclick="filterEra('1970s')">平成12年〜</button>
     <button class="filter-btn" onclick="filterEra('western')">洋楽・外国曲</button>
     <button class="filter-btn" onclick="filterEra('hawaii')">ハワイアン</button>
     <button class="filter-btn" onclick="filterEra('folk')">童謡・唱歌</button>
@@ -1277,10 +1310,11 @@ function setMode(mode, btn) {
 
 // ---- フィルター ----
 function filterEra(era) {
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#era-view .filter-btn').forEach(b => b.classList.remove('active'));
   event.target.classList.add('active');
 
-  const sections = document.querySelectorAll('.era-section');
+  // 候補曲の区切りは数えない（年代別の「すべて」が年代別の曲数と合うように）
+  const sections = document.querySelectorAll('#era-view .era-section');
   let count = 0;
 
   sections.forEach(sec => {
@@ -1521,8 +1555,13 @@ function makePrefillUrl(base, params) {
   return base + (base.indexOf('?') >= 0 ? '&' : '?') + 'usp=pp_url&' + parts.join('&');
 }
 
+// 動作確認用の「テスト」投稿は表示しない（元データはGASがシートから同期するため、表示側で除く）
+function isTestPost(text) {
+  return /^\s*(テスト|てすと|test)\s*$/i.test(String(text || ''));
+}
+
 function normalizeQA(arr) {
-  return Array.isArray(arr) ? arr.filter(q => q && q.question) : [];
+  return Array.isArray(arr) ? arr.filter(q => q && q.question && !isTestPost(q.question)) : [];
 }
 
 function qaForSong(song) {
@@ -1672,6 +1711,21 @@ function escHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// 見出しより上に置かれた曲を、その区切りの一覧（song-grid）に入れ、曲数を数え直す
+function normalizeEraSections() {
+  document.querySelectorAll('.era-section').forEach(sec => {
+    const grid = sec.querySelector(':scope > .song-grid');
+    if (grid) {
+      Array.from(sec.children)
+        .filter(el => el.classList.contains('song-item'))
+        .forEach(item => grid.appendChild(item));
+    }
+    const countEl = sec.querySelector('.era-count');
+    if (countEl) countEl.textContent = sec.querySelectorAll('.song-item').length + '曲';
+  });
+}
+normalizeEraSections();
+
 // 初期カウント
 document.getElementById('visibleCount').textContent =
   document.querySelectorAll('.song-item').length;
@@ -1740,7 +1794,9 @@ document.addEventListener('DOMContentLoaded',function(){
 (function(){
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
   fetch('requests.json').then(function(r){return r.ok?r.json():[];}).catch(function(){return [];}).then(function(arr){
-    if(!Array.isArray(arr)||!arr.length) return;
+    if(!Array.isArray(arr)) return;
+    arr=arr.filter(function(h){ return h && !(typeof isTestPost==='function' && isTestPost(h.song)); });
+    if(!arr.length) return;
     var sec=document.getElementById('request-section');
     var list=document.getElementById('request-list');
     var more=document.getElementById('request-more');
