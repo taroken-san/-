@@ -1351,9 +1351,13 @@ function filterEra(era) {
 
 let currentSearchQuery = '';
 
+function songSearchKey(text) {
+  return text.toLowerCase().replace(/[一1１]月[一1１]日/g, '一月一日');
+}
+
 function searchSongs(q) {
   currentSearchQuery = q || '';
-  q = currentSearchQuery.trim().toLowerCase();
+  q = songSearchKey(currentSearchQuery.trim());
 
   const eraView = document.getElementById('era-view');
   const dynView = document.getElementById('dynamic-view');
@@ -1386,7 +1390,7 @@ function searchSongs(q) {
     let any = false;
     sec.style.display = '';
     sec.querySelectorAll('.song-item').forEach(it => {
-      const name = (it.querySelector('.song-title')?.textContent || '').toLowerCase();
+      const name = songSearchKey(it.querySelector('.song-title')?.textContent || '');
       const hit = name.includes(q);
       it.style.display = hit ? '' : 'none';
       if (hit) { any = true; total++; }
