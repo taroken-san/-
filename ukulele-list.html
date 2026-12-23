@@ -630,7 +630,9 @@
     #history-list > div, #request-list > div { font-size: 0.9rem !important; }
     #history-more, #request-more { font-size: 0.9rem !important; min-height: 44px; }
   }
-  #uke-lessons {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;padding:.75rem .85rem;margin:.65rem 0;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+  #uke-lessons {display:grid;gap:.75rem;padding:.75rem .85rem;margin:.65rem 0;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+  #uke-lessons .lesson-row {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;}
+  #uke-lessons .lesson-row + .lesson-row {border-top:1px solid var(--line);padding-top:.75rem}
   #uke-lessons small {display:block;color:var(--accent);font-weight:700;font-size:.875rem}
   #uke-lessons strong {font-size:1rem}
   #uke-lessons .lesson-links {display:flex;flex-wrap:wrap;gap:.5rem}
@@ -658,10 +660,19 @@
   </section>
 
   <section id="uke-lessons" aria-label="基礎・奏法教材">
-    <div><small>ウクレレの引き出し　01</small><strong>はじめてのアルペジオ（4拍子）</strong></div>
-    <div class="lesson-links">
-      <a href="ukulele-lessons/arpeggio-4.html">音源付きで開く</a>
-      <a href="ukulele-lessons/arpeggio-4.pdf">A4 PDF</a>
+    <div class="lesson-row">
+      <div><small>ウクレレの引き出し　01</small><strong>はじめてのアルペジオ（4拍子）</strong></div>
+      <div class="lesson-links">
+        <a href="ukulele-lessons/arpeggio-4.html">音源付きで開く</a>
+        <a href="ukulele-lessons/arpeggio-4.pdf">A4 PDF</a>
+      </div>
+    </div>
+    <div class="lesson-row">
+      <div><small>ウクレレの引き出し　02</small><strong>はじめてのアルペジオ（3拍子）</strong></div>
+      <div class="lesson-links">
+        <a href="ukulele-lessons/arpeggio-3.html">音源付きで開く</a>
+        <a href="ukulele-lessons/arpeggio-3.pdf">A4 PDF</a>
+      </div>
     </div>
   </section>
 
