@@ -711,7 +711,7 @@ body:has(#menu[open]){overflow:hidden}
 <div id="dock">
 <button id="more" aria-label="メニュー" aria-haspopup="dialog">•••</button><input id="songSearch" type="search" aria-label="曲名・教材名で検索" placeholder="曲名・教材名で検索" autocomplete="off">
 <button id="clear" aria-label="検索をクリア" hidden>×</button>
-<nav id="tabs" aria-label="教材メニュー"><button aria-controls="songs">曲一覧</button><button aria-controls="uke-lessons">引き出し</button></nav></div>
+<nav id="tabs" aria-label="教材メニュー"><button aria-controls="songs">曲一覧</button><button aria-controls="uke-lessons">弾き方のコツ</button></nav></div>
 <section id="uke-lessons" class="lesson-panel" hidden>    <div class="lesson-row">
       <div><small>ウクレレの引き出し　01</small><strong>はじめてのアルペジオ（4拍子）</strong></div>
       <div class="lesson-links">
@@ -1969,7 +1969,7 @@ function switchTo(i){
 tabs.forEach((b,i)=>b.onclick=()=>switchTo(i))
 $('#return').onclick=()=>switchTo(0)
 function status(){
- tabs[1].textContent='引き出し'+(input.value.trim()?' ('+$('#lesson-matches').childElementCount+')':'')
+ tabs[1].textContent='弾き方のコツ'+(input.value.trim()?' ('+$('#lesson-matches').childElementCount+')':'')
  $('#empty').hidden=Number($('#visibleCount').textContent)>0||!$('#lesson-matches').hidden
 }
 opts.ontoggle=()=>{modes.hidden=!opts.open}
