@@ -645,6 +645,51 @@
   .lesson-panel :focus-visible {outline:3px solid var(--accent);outline-offset:3px}
   @media(max-width:560px){.lesson-panel .lesson-links{width:100%}.lesson-panel a{flex:auto}}
 </style>
+<style>
+[hidden],.filter-bar{display:none!important}
+body{padding:12px 12px 80px}
+.container{max-width:980px;margin:auto;overflow:visible}
+header{margin:0;padding:4px 0 8px;border:none}
+#dock,.controls,#empty{font-family:system-ui,sans-serif}
+#dock{position:sticky;top:0;background:var(--bg);z-index:50;padding:6px 0 9px;border-bottom:1px solid var(--line);margin-bottom:12px}
+#songSearch{width:100%;height:46px;border:1px solid #bdb6a6;background:white;border-radius:12px;padding:0 40px 0 14px;font:16px system-ui}
+#clear{position:absolute;top:7px;right:2px;background:transparent;border:0;width:44px;font-size:24px}
+#songSearch::-webkit-search-cancel-button{display:none}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
+#tabs button,#return,.controls summary,.controls select,.controls button{border:1px solid #d6cdbd;border-radius:10px;background:#fffef9;color:#473c30;font:600 16px system-ui;cursor:pointer;min-height:46px;padding:0 5px}
+#tabs button:nth-child(2){background:#f7e7c1;color:#754509;border-color:#dec58e}
+#tabs button[aria-pressed=true],.controls button.active{background:#23534b;color:white;border-color:#23534b}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:10px 0 16px}
+.controls select{width:100%;padding-left:10px}
+.controls summary{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;list-style:none}
+.controls summary::-webkit-details-marker{display:none}
+.controls summary:after{content:'＋'}
+.controls details[open] summary:after{content:'－'}
+.controls .mode-bar{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+#song-toc,.era-section,.dynamic-section{scroll-margin-top:125px!important}
+#uke-lessons,#lesson-matches{background:none;border:0;padding:0}
+.lesson-panel .lesson-row{background:var(--paper);border:1px solid var(--line);padding:18px 14px;border-radius:14px;margin-bottom:12px;gap:16px}
+.lesson-panel .lesson-row strong{font-size:18px;line-height:1.6}
+.lesson-panel .lesson-links a{min-height:46px;display:inline-flex;align-items:center;font-size:15px}
+#return{width:100%}
+#empty{text-align:center;padding:24px 0}
+#clear,.print-btn,#help-toggle{min-height:44px;min-width:44px}
+@media(max-width:355px){#tabs button,.controls summary,.controls select{font-size:15px}.controls summary{padding:0 6px}header h1{font-size:17px}}
+.controls .mode-bar{width:100%;border:0;border-radius:0;overflow:visible}
+.controls .mode-btn{width:100%;white-space:nowrap}
+#tabs button,.controls button{-webkit-tap-highlight-color:transparent}
+
+#songSearch{width:calc(100% - 52px)}
+#clear{right:54px}
+#more,#closeMenu{font:600 15px system-ui;background:white;color:#51493c;border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 12px;cursor:pointer}
+#more{float:right;width:46px;padding:0;letter-spacing:2px}
+#menu{position:fixed;margin:auto;width:min(calc(100% - 28px),440px);max-height:80dvh;overscroll-behavior:contain;padding:0 16px 12px;border:0;border-radius:18px;background:var(--paper);color:var(--ink);font:16px system-ui}
+#menu::backdrop{background:rgba(18,29,25,.4)}
+body:has(#menu[open]){overflow:hidden}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:12px 0;position:sticky;top:0;background:var(--paper);z-index:1;font-size:19px}
+#menu summary{padding:17px 4px;border-top:1px solid var(--line);cursor:pointer;font-weight:600}
+#uke-lessons{scroll-margin-top:128px}
+</style>
 </head>
 <body>
 <div class="container">
@@ -658,14 +703,16 @@
       <div><strong>楽譜</strong> 曲名をタップするとPDFを開きます。</div>
       <div><strong>表示切替</strong> 冊目別・年代別・季節別で曲を探せます。</div>
       <div><strong>曲別メモ</strong> ▶は参考演奏、🎬は原曲、💡は講師アドバイス、📖は曲の解説です。</div>
-      <div><strong>質問</strong> 曲ごとの「?」でQ&amp;Aを開きます。上部の「質問を書く」から一般質問もできます。</div>
+      <div><strong>質問</strong> 曲ごとの「?」でQ&amp;Aを開きます。メニューの「質問を書く」から一般質問もできます。</div>
       <div><strong>回答</strong> Q&amp;A内の「回答する」から投稿できます。回答は確認後に公開されます。</div>
     </div>
   </section>
 
-  <details id="uke-lessons" class="lesson-panel">
-    <summary>ウクレレの引き出し<span class="lesson-open">開く ▾</span><span class="lesson-close">閉じる ▴</span></summary>
-    <div class="lesson-row">
+<div id="dock">
+<button id="more" aria-label="メニュー" aria-haspopup="dialog">•••</button><input id="songSearch" type="search" aria-label="曲名・教材名で検索" placeholder="曲名・教材名で検索" autocomplete="off">
+<button id="clear" aria-label="検索をクリア" hidden>×</button>
+<nav id="tabs" aria-label="教材メニュー"><button aria-controls="songs">曲一覧</button><button aria-controls="uke-lessons">引き出し</button></nav></div>
+<section id="uke-lessons" class="lesson-panel" hidden>    <div class="lesson-row">
       <div><small>ウクレレの引き出し　01</small><strong>はじめてのアルペジオ（4拍子）</strong></div>
       <div class="lesson-links">
         <a href="ukulele-lessons/arpeggio-4.html">音源付きで開く</a>
@@ -679,9 +726,10 @@
         <a href="ukulele-lessons/arpeggio-3.pdf">A4 PDF</a>
       </div>
     </div>
-    <button type="button" onclick="const drawer=this.closest('details'); drawer.open=false; drawer.querySelector('summary').focus(); drawer.scrollIntoView({block:'nearest'})">閉じて曲一覧に戻る</button>
-  </details>
 
+<button id="return">曲一覧に戻る</button></section>
+<dialog id="menu" aria-labelledby="mt"><div class="mh"><strong id="mt">メニュー</strong><button id="closeMenu">閉じる ×</button></div>
+<details><summary>更新履歴</summary>
   <section id="update-history" style="margin:0.4rem 0 0.9rem; padding:0.5rem 0.7rem; background:#f5f1e8; border-left:3px solid var(--accent); border-radius:0 16px 16px 0;">
     <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;">
       <div style="font-size:0.82rem; font-weight:bold; color:var(--accent);">📋 更新履歴</div>
@@ -691,7 +739,8 @@
     <button id="history-more" style="display:none; margin-top:0.3rem; font-size:0.72rem; background:none; border:none; color:var(--accent); cursor:pointer; padding:0;">もっと見る</button>
   </section>
 
-  <section id="request-section" style="display:none; margin:0.4rem 0 0.9rem; padding:0.5rem 0.7rem; background:#f5f1e8; border-left:3px solid var(--accent); border-radius:0 16px 16px 0;">
+</details>
+<details><summary>楽譜リクエスト</summary>  <section id="request-section" style="display:none; margin:0.4rem 0 0.9rem; padding:0.5rem 0.7rem; background:#f5f1e8; border-left:3px solid var(--accent); border-radius:0 16px 16px 0;">
     <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;">
       <div style="font-size:0.82rem; font-weight:bold; color:var(--accent);">🎵 楽譜リクエスト</div>
       <a href="https://docs.google.com/forms/d/e/1FAIpQLSe993ZG2ASXBWTc9g1p_7nBLFZriZN6Qmadpf2jaFsbR5bcPw/viewform" target="_blank" rel="noopener" style="font-size:0.68rem; color:var(--accent); background:var(--paper); border:1px solid var(--line); border-radius:999px; padding:0.08rem 0.35rem; line-height:1.5; text-decoration:none;">リクエストする</a>
@@ -700,7 +749,8 @@
     <button id="request-more" style="display:none; margin-top:0.3rem; font-size:0.72rem; background:none; border:none; color:var(--accent); cursor:pointer; padding:0;">もっと見る</button>
   </section>
 
-  <section id="qa-section" class="qa-section">
+</details>
+<details><summary>Q&amp;A・質問を書く</summary>  <section id="qa-section" class="qa-section">
     <div class="qa-head">
       <div class="qa-title">講師Q&amp;A</div>
       <span id="qa-count" class="qa-count"></span>
@@ -711,18 +761,13 @@
     <div id="qa-list" class="qa-list"></div>
   </section>
 
-  <div class="mode-bar">
+</details></dialog>
+<section id="songs">  <div class="mode-bar" hidden>
     <button class="mode-btn active" onclick="setMode('book', this)">冊目別</button>
     <button class="mode-btn" onclick="setMode('era', this)">年代別</button>
     <button class="mode-btn" onclick="setMode('season', this)">季節別</button>
     <button class="mode-btn" onclick="setMode('candidate', this)">候補曲</button>
   </div>
-
-  <div style="margin:0.6rem 0;">
-    <input id="songSearch" type="search" aria-label="曲名・教材名で検索" placeholder="🔍 曲名・教材名で検索" oninput="searchSongs(this.value)"
-      style="width:100%;max-width:360px;padding:8px 12px;font-size:16px;border:1px solid rgba(0,0,0,.2);border-radius:8px;box-sizing:border-box;">
-  </div>
-
   <div id="lesson-matches" class="lesson-panel" aria-label="教材の検索結果" role="region" hidden></div>
 
   <details id="song-toc" class="song-toc" hidden>
@@ -730,6 +775,9 @@
     <nav aria-label="曲リストの目次"><ul id="song-toc-list"></ul></nav>
   </details>
 
+
+<div class="controls"><select id="choose" aria-label="表示範囲"></select><details id="filters"><summary>絞り込み</summary></details></div>
+<div id="empty" role="status" hidden>該当する曲・教材はありません</div>
   <div id="dynamic-filter-bar" class="filter-bar" style="display:none;"></div>
   <div id="dynamic-view" style="display:none;"></div>
 
@@ -749,7 +797,7 @@
     <button class="filter-btn" onclick="filterEra('taiken')">体験用</button>
   </div>
 
-  <div class="total-bar">全 <strong id="visibleCount">100</strong> 曲</div>
+  <div hidden class="total-bar">全 <strong id="visibleCount">100</strong> 曲</div>
 
   <!-- 童謡・唱歌（明治〜大正） -->
   <div class="era-section" data-era="folk">
@@ -1089,7 +1137,6 @@
     </div>
   </div>
 
-</div>
 </div><!-- #era-view -->
 
 <div id="candidate-view" style="display:none;">
@@ -1113,6 +1160,7 @@
     </div>
   </div>
 </div>
+</section></div>
 
 
 <script>
@@ -1897,6 +1945,61 @@ document.addEventListener('DOMContentLoaded',function(){
     render();
   });
 })();
+</script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s))
+const input=$('#songSearch'), sel=$('#choose'), opts=$('#filters'), modes=$('.mode-bar'),tabs=all('#tabs button'),panels=tabs.map(b=>document.getElementById(b.getAttribute('aria-controls')))
+$('.controls').append(modes)
+$('#songs').prepend($('#lesson-matches'))
+
+const menu=$('#menu')
+$('#more').onclick=()=>{menu.showModal();menu.scrollTop=0}
+$('#closeMenu').onclick=()=>menu.close()
+let before=null, index=0, places=[0,0], buttons=[]
+function show(i){
+ places[index]=scrollY;index=i
+ panels.forEach((p,j)=>{p.hidden=i!==j;tabs[j].setAttribute('aria-pressed',String(i===j))})
+ window.scrollTo(0,places[i])
+}
+function switchTo(i){
+ if(location.hash==='#uke-lessons'&&!i)history.replaceState(null,'',location.href.split('#')[0])
+ show(i)
+}
+tabs.forEach((b,i)=>b.onclick=()=>switchTo(i))
+$('#return').onclick=()=>switchTo(0)
+function status(){
+ tabs[1].textContent='引き出し'+(input.value.trim()?' ('+$('#lesson-matches').childElementCount+')':'')
+ $('#empty').hidden=Number($('#visibleCount').textContent)>0||!$('#lesson-matches').hidden
+}
+opts.ontoggle=()=>{modes.hidden=!opts.open}
+modes.addEventListener('click',e=>{
+ const i=all('.mode-btn').indexOf(e.target)
+ if(i<0)return
+ buttons=all(i===1?'#era-view .filter-btn':'#dynamic-filter-bar .filter-btn')
+ sel.replaceChildren(new Option(['すべての冊目','すべての年代','すべての季節','候補曲'][i]))
+ if(i!==3)buttons.slice(1).forEach(b=>sel.add(new Option(b.textContent)))
+ sel.disabled=i===3
+ opts.open=false
+ searchSongs(input.value);status()
+})
+sel.onchange=()=>{buttons[sel.selectedIndex].click();status()}
+input.oninput=()=>{
+ if(input.value&&!before)before={prior:places.slice(),index,y:scrollY,mode:$('.mode-btn.active'),choice:sel.selectedIndex}
+ if(index!==0)show(0)
+ sel.selectedIndex=0;opts.open=false
+ searchSongs(input.value);$('#clear').hidden=!input.value;status();window.scrollTo(0,0)
+ if(!input.value&&before){
+ const saved=before;before=null;saved.mode.click();sel.selectedIndex=saved.choice
+ if(saved.choice)sel.onchange()
+ show(saved.index);places=saved.prior;window.scrollTo(0,saved.y)
+ }
+}
+$('#clear').onclick=()=>{input.value='';input.oninput();input.focus()}
+function route(){const i=location.hash==='#uke-lessons'?1:0;show(i);if(i)window.scrollTo(0,0)}
+window.addEventListener('hashchange',route)
+route()
+})()
 </script>
 </body>
 </html>
