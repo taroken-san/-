@@ -630,16 +630,20 @@
     #history-list > div, #request-list > div { font-size: 0.9rem !important; }
     #history-more, #request-more { font-size: 0.9rem !important; min-height: 44px; }
   }
-  #uke-lessons {display:grid;gap:.75rem;padding:.75rem .85rem;margin:.65rem 0;background:var(--paper);border:1px solid var(--line);border-radius:14px}
-  #uke-lessons .lesson-row {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;}
-  #uke-lessons .lesson-row + .lesson-row {border-top:1px solid var(--line);padding-top:.75rem}
-  #uke-lessons small {display:block;color:var(--accent);font-weight:700;font-size:.875rem}
-  #uke-lessons strong {font-size:1rem}
-  #uke-lessons .lesson-links {display:flex;flex-wrap:wrap;gap:.5rem}
-  #uke-lessons a {display:flex;align-items:center;justify-content:center;min-height:44px;padding:.35rem .75rem;border:1px solid #14635a;color:#14635a;text-decoration:none;border-radius:9px;font-size:.9rem;font-weight:700}
-  #uke-lessons a:first-child {background:#14635a;color:white}
-  #uke-lessons a:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
-  @media(max-width:560px){#uke-lessons .lesson-links{width:100%}#uke-lessons a{flex:auto}}
+  .lesson-panel {margin:.65rem 0;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+  .lesson-panel summary {display:flex;align-items:center;justify-content:space-between;gap:.4rem;min-height:56px;padding:.5rem .85rem;cursor:pointer;list-style:none;color:#14635a;font-size:1.125rem;font-weight:700}
+  .lesson-panel summary::-webkit-details-marker {display:none}
+  .lesson-panel summary span {white-space:nowrap;font-size:1rem}
+  .lesson-panel[open] .lesson-open, .lesson-panel:not([open]) .lesson-close {display:none}
+  .lesson-panel .lesson-row {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;border-top:1px solid var(--line);padding:.75rem .85rem}
+  .lesson-panel button {display:block;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);border-radius:0 0 14px 14px;background:#edf6f2;color:#14635a;font:inherit;font-weight:700;cursor:pointer}
+  .lesson-panel small {display:block;color:var(--accent);font-weight:700;font-size:.875rem}
+  .lesson-panel strong {font-size:1rem}
+  .lesson-panel .lesson-links {display:flex;flex-wrap:wrap;gap:.5rem}
+  .lesson-panel a {display:flex;align-items:center;justify-content:center;min-height:44px;padding:.35rem .75rem;border:1px solid #14635a;color:#14635a;text-decoration:none;border-radius:9px;font-size:.9rem;font-weight:700}
+  .lesson-panel a:first-child {background:#14635a;color:white}
+  .lesson-panel :focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+  @media(max-width:560px){.lesson-panel .lesson-links{width:100%}.lesson-panel a{flex:auto}}
 </style>
 </head>
 <body>
@@ -659,7 +663,8 @@
     </div>
   </section>
 
-  <section id="uke-lessons" aria-label="基礎・奏法教材">
+  <details id="uke-lessons" class="lesson-panel">
+    <summary>ウクレレの引き出し<span class="lesson-open">開く ▾</span><span class="lesson-close">閉じる ▴</span></summary>
     <div class="lesson-row">
       <div><small>ウクレレの引き出し　01</small><strong>はじめてのアルペジオ（4拍子）</strong></div>
       <div class="lesson-links">
@@ -674,7 +679,8 @@
         <a href="ukulele-lessons/arpeggio-3.pdf">A4 PDF</a>
       </div>
     </div>
-  </section>
+    <button type="button" onclick="const drawer=this.closest('details'); drawer.open=false; drawer.querySelector('summary').focus(); drawer.scrollIntoView({block:'nearest'})">閉じて曲一覧に戻る</button>
+  </details>
 
   <section id="update-history" style="margin:0.4rem 0 0.9rem; padding:0.5rem 0.7rem; background:#f5f1e8; border-left:3px solid var(--accent); border-radius:0 16px 16px 0;">
     <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;">
@@ -713,9 +719,11 @@
   </div>
 
   <div style="margin:0.6rem 0;">
-    <input id="songSearch" type="text" placeholder="🔍 曲名・作者で検索" oninput="searchSongs(this.value)"
+    <input id="songSearch" type="search" aria-label="曲名・教材名で検索" placeholder="🔍 曲名・教材名で検索" oninput="searchSongs(this.value)"
       style="width:100%;max-width:360px;padding:8px 12px;font-size:16px;border:1px solid rgba(0,0,0,.2);border-radius:8px;box-sizing:border-box;">
   </div>
+
+  <div id="lesson-matches" class="lesson-panel" aria-label="教材の検索結果" role="region" hidden></div>
 
   <details id="song-toc" class="song-toc" hidden>
     <summary id="song-toc-toggle"><span class="toc-open-label">目次を開く</span><span class="toc-close-label">目次を閉じる</span></summary>
@@ -1141,7 +1149,9 @@ function buildDynamicView(groupKey) {
     if (!Array.isArray(keys)) keys = [keys || '不明'];
     keys.forEach(key => {
       if (!groups[key]) groups[key] = [];
-      groups[key].push(item.cloneNode(true));
+      const copy = item.cloneNode(true);
+      copy.style.display = "";
+      groups[key].push(copy);
     });
   });
 
@@ -1250,8 +1260,11 @@ function refreshSongToc() {
   if (view) {
     view.querySelectorAll(':scope > .era-section, :scope > .dynamic-section').forEach((section, i) => {
       if (section.style.display === 'none') return;
-      if (!Array.from(section.querySelectorAll('.song-item')).some(item => item.style.display !== 'none')) return;
+      const matches = matchingSongs(section);
+      if (!matches) return;
       const header = section.querySelector('.era-header');
+      const counter = header?.querySelector('.era-count');
+      if (counter) counter.textContent = matches + '曲';
       const label = header?.querySelector('.era-label')?.textContent.trim();
       if (!label) return;
 
@@ -1288,14 +1301,20 @@ function refreshSongToc() {
   toc.hidden = !list.childElementCount;
 }
 
+function matchingSongs(section) {
+  return Array.from(section.querySelectorAll('.song-item')).filter(item => item.style.display !== 'none').length;
+}
+
 function filterDynamic(key, btn) {
   document.querySelectorAll('#dynamic-filter-bar .filter-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+  let count = 0;
   document.querySelectorAll('#dynamic-view .dynamic-section').forEach(sec => {
-    sec.style.display = (key === 'all' || sec.dataset.groupKey === key) ? '' : 'none';
+    const n = (key === 'all' || sec.dataset.groupKey === key) ? matchingSongs(sec) : 0;
+    sec.style.display = n ? '' : 'none';
+    count += n;
   });
-  document.getElementById('visibleCount').textContent =
-    document.querySelectorAll('#dynamic-view .dynamic-section:not([style*="none"]) .song-item').length;
+  document.getElementById('visibleCount').textContent = count;
   refreshSongToc();
 }
 
@@ -1315,7 +1334,7 @@ function setMode(mode, btn) {
     dynFilterBar.style.display = 'none';
     document.getElementById('visibleCount').textContent =
       document.querySelectorAll('#era-view .song-item').length;
-    if (currentSearchQuery) searchSongs(currentSearchQuery);
+    searchSongs(currentSearchQuery);
   } else if (mode === 'candidate') {
     eraView.style.display = 'none';
     dynView.style.display = 'none';
@@ -1323,7 +1342,7 @@ function setMode(mode, btn) {
     dynFilterBar.style.display = 'none';
     document.getElementById('visibleCount').textContent =
       document.querySelectorAll('#candidate-view .song-item').length;
-    if (currentSearchQuery) searchSongs(currentSearchQuery);
+    searchSongs(currentSearchQuery);
   } else {
     eraView.style.display = 'none';
     dynView.style.display = '';
@@ -1344,9 +1363,10 @@ function filterEra(era) {
   let count = 0;
 
   sections.forEach(sec => {
-    if (era === 'all' || sec.dataset.era === era) {
+    const matches = matchingSongs(sec);
+    if (matches && (era === 'all' || sec.dataset.era === era)) {
       sec.style.display = '';
-      count += sec.querySelectorAll('.song-item').length;
+      count += matches;
     } else {
       sec.style.display = 'none';
     }
@@ -1363,12 +1383,34 @@ function filterEra(era) {
 let currentSearchQuery = '';
 
 function songSearchKey(text) {
-  return text.toLowerCase().replace(/[一1１]月[一1１]日/g, '一月一日');
+  // 表示やPDF名は変えず、検索する文字列だけをそろえる。
+  return text.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
+    .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60))
+    .replace(/[〇一二三四五六七八九]/g, c => '〇一二三四五六七八九'.indexOf(c))
+    .replace(/(?:[0-9]?百(?:[0-9]?十)?|[0-9]?十)[0-9]?/g, number => {
+      const [, hundreds, tens, ones] = number.match(/^(?:([0-9]?)百)?(?:([0-9]?)十)?([0-9]?)$/);
+      const unit = n => n === undefined ? 0 : Number(n || 1);
+      return unit(hundreds) * 100 + unit(tens) * 10 + Number(ones);
+    });
+}
+
+function searchLessons(q) {
+  const results = document.getElementById('lesson-matches');
+  results.replaceChildren();
+  if (q) {
+    document.querySelectorAll('#uke-lessons .lesson-row').forEach(row => {
+      if (songSearchKey(row.firstElementChild.textContent).includes(q)) {
+        results.append(row.cloneNode(true));
+      }
+    });
+  }
+  results.hidden = !results.childElementCount;
 }
 
 function searchSongs(q) {
   currentSearchQuery = q || '';
   q = songSearchKey(currentSearchQuery.trim());
+  searchLessons(q);
 
   const eraView = document.getElementById('era-view');
   const dynView = document.getElementById('dynamic-view');
